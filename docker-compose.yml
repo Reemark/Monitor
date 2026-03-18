@@ -1,0 +1,31 @@
+services:
+  # Ton application Spring Boot
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    container_name: demo-app
+
+  # Le serveur Prometheus
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus-server
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+    depends_on:
+      - app
+
+  # Le serveur Grafana pour les tableaux de bord
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana-dashboard
+    volumes:
+      - ./grafana-datasource.yml:/etc/grafana/provisioning/datasources/datasource.yml
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin # Mot de passe par défaut
+    depends_on:
+      - prometheus
